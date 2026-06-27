@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Recruitment Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <header>
+            <h1>AI Recruitment Email Assistant</h1>
+            <p>Admin Dashboard</p>
+        </header>
+
+        <main>
+            <section class="stats">
+                <div class="stat-card">
+                    <h3>Total Applicants</h3>
+                    <p class="stat-value" id="stat-total">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Accepted</h3>
+                    <p class="stat-value" id="stat-accepted" style="color: green;">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Rejected</h3>
+                    <p class="stat-value" id="stat-rejected" style="color: red;">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Shortlisted</h3>
+                    <p class="stat-value" id="stat-shortlisted" style="color: orange;">0</p>
+                </div>
+            </section>
+
+            <section class="applicants">
+                <h2>Recent Applicants</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="applicant-table-body">
+                        <tr>
+                            <td colspan="4" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        async function fetchStats() {
+            try {
+                const res = await fetch('/api/stats');
+                const data = await res.json();
+                document.getElementById('stat-total').innerText = data.total;
+                document.getElementById('stat-accepted').innerText = data.accepted;
+                document.getElementById('stat-rejected').innerText = data.rejected;
+                document.getElementById('stat-shortlisted').innerText = data.shortlisted;
+            } catch (err) {
+                console.error("Error fetching stats:", err);
+            }
+        }
+
+        async function fetchApplicants() {
+            try {
+                const res = await fetch('/api/applicants');
+                const data = await res.json();
+                const tbody = document.getElementById('applicant-table-body');
+                tbody.innerHTML = '';
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No applicants yet</td></tr>';
+                    return;
+                }
+
+                data.forEach(app => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${app.id}</td>
+                        <td>${app.name}</td>
+                        <td>${app.email}</td>
+                        <td><strong>${app.status}</strong></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error("Error fetching applicants:", err);
+            }
+        }
+
+        // Fetch on load and set interval
+        fetchStats();
+        fetchApplicants();
+        setInterval(fetchStats, 5000);
+        setInterval(fetchApplicants, 5000);
+    </script>
+</body>
+
+</html>
